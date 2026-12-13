@@ -1,0 +1,45 @@
+<IfModule mod_headers.c>
+    <FilesMatch "\.(woff2|woff)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <If "%{REQUEST_URI} =~ m#^/build/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    <If "%{REQUEST_URI} =~ m#^/(favicon\.ico|favicon-64\.png|storage/.*\.(webp|png|jpg|jpeg))$#">
+        Header set Cache-Control "public, max-age=2592000"
+    </If>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Block direct exposure of sensitive dotfiles, SQLite files, logs, and config artifacts
+    RewriteRule ^\. - [F,L]
+    RewriteRule \.(sqlite|sqlite3|db|log|env|bak|sql|ini)$ - [F,L,NC]
+
+    # Canonical Host Redirect: enforce apex domain (www -> non-www 301) to prevent duplicate canonical indexing
+    RewriteCond %{HTTP_HOST} ^www\.anggimaulana\.my\.id$ [NC]
+    RewriteRule ^(.*)$ https://anggimaulana.my.id/$1 [R=301,L]
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
