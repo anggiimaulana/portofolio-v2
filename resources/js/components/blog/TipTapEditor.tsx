@@ -9,6 +9,7 @@ import { TableRow } from '@tiptap/extension-table-row';
 import { TableHeader } from '@tiptap/extension-table-header';
 import { TableCell } from '@tiptap/extension-table-cell';
 import type { MediaAsset } from '@/types';
+import { extractMarkdownLinesFromParagraphHtml, looksLikeMarkdown, markdownToHtml } from '@/lib/markdown';
 import { DownloadCard, DownloadableLink } from './DownloadExtensions';
 import { DownloadDialog } from './DownloadDialog';
 import { EditorToolbar } from './EditorToolbar';
@@ -83,18 +84,33 @@ export function TipTapEditor({
         editorProps: {
             handlePaste: (view, event) => {
                 const files = Array.from(event.clipboardData?.files || []).filter((f) => f.type.startsWith('image/'));
-                if (files.length === 0) return false;
-                event.preventDefault();
-                files.forEach(async (file) => {
-                    const url = await uploadBlob(file);
-                    if (url && !view.isDestroyed) {
-                        const node = view.state.schema.nodes.image?.create({ src: url, alt: file.name || 'Pasted image' });
-                        if (node) {
-                            view.dispatch(view.state.tr.replaceSelectionWith(node));
+                if (files.length > 0) {
+                    event.preventDefault();
+                    files.forEach(async (file) => {
+                        const url = await uploadBlob(file);
+                        if (url && !view.isDestroyed) {
+                            const node = view.state.schema.nodes.image?.create({ src: url, alt: file.name || 'Pasted image' });
+                            if (node) {
+                                view.dispatch(view.state.tr.replaceSelectionWith(node));
+                            }
                         }
+                    });
+                    return true;
+                }
+
+                const htmlData = event.clipboardData?.getData('text/html') || '';
+                const plainText = event.clipboardData?.getData('text/plain') || '';
+                const hasRichSemanticHtml = /<(?:h[1-6]|strong|b|em|i|table|ul|ol|pre|blockquote)\b/i.test(htmlData);
+                if (!hasRichSemanticHtml && looksLikeMarkdown(plainText)) {
+                    event.preventDefault();
+                    const parsedHtml = markdownToHtml(plainText);
+                    if (parsedHtml) {
+                        editor?.chain().focus().insertContent(parsedHtml).run();
+                        return true;
                     }
-                });
-                return true;
+                }
+
+                return false;
             },
             handleDrop: (view, event, _slice, moved) => {
                 if (moved) return false;
@@ -133,6 +149,15 @@ export function TipTapEditor({
                 editor={editor}
                 onOpenImage={() => setImageDialogOpen(true)}
                 onOpenDownload={() => setDownloadDialogOpen(true)}
+                onConvertMarkdown={() => {
+                    if (!editor) return;
+                    const mdSource = extractMarkdownLinesFromParagraphHtml(editor.getHTML());
+                    if (!looksLikeMarkdown(mdSource)) return;
+                    const parsedHtml = markdownToHtml(mdSource);
+                    if (parsedHtml) {
+                        editor.commands.setContent(parsedHtml, { emitUpdate: true });
+                    }
+                }}
             />
 
             {uploadStatus && (

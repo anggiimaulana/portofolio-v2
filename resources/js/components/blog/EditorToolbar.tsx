@@ -4,6 +4,7 @@ import {
     Bold,
     Code,
     Columns3,
+    FileCode2,
     FileDown,
     Heading2,
     Heading3,
@@ -27,9 +28,10 @@ interface EditorToolbarProps {
     editor: Editor | null;
     onOpenImage: () => void;
     onOpenDownload: () => void;
+    onConvertMarkdown?: () => void;
 }
 
-export function EditorToolbar({ editor, onOpenImage, onOpenDownload }: EditorToolbarProps) {
+export function EditorToolbar({ editor, onOpenImage, onOpenDownload, onConvertMarkdown }: EditorToolbarProps) {
     const [linkOpen, setLinkOpen] = useState(false);
     const [linkUrl, setLinkUrl] = useState('');
 
@@ -117,6 +119,16 @@ export function EditorToolbar({ editor, onOpenImage, onOpenDownload }: EditorToo
                 >
                     + Formula Card
                 </button>
+                {onConvertMarkdown && (
+                    <button
+                        type="button"
+                        onClick={onConvertMarkdown}
+                        title="Konversi sintaks Markdown mentah (##, **, tabel) di editor menjadi Rich Text"
+                        className="px-2 py-1 text-[11px] font-mono font-bold border border-border-hard bg-surface hover:bg-brand-tint text-ink inline-flex items-center gap-1"
+                    >
+                        <FileCode2 className="w-3.5 h-3.5 text-brand-blue" /> MD → Rich
+                    </button>
+                )}
             </div>
 
             {inTable && (

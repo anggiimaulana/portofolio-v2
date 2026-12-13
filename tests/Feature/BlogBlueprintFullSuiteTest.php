@@ -507,4 +507,56 @@ class BlogBlueprintFullSuiteTest extends TestCase
             $this->assertStringContainsString('<link rel="canonical" href="'.$expectedCanon.'">', $resp->getContent(), "Canonical mismatch on {$uri}");
         }
     }
+
+    public function test_paragraph_wrapped_markdown_is_upgraded_to_rich_html_while_preserving_normal_html(): void
+    {
+        Http::fake([
+            'https://pubsubhubbub.appspot.com/*' => Http::response('OK', 202),
+            'https://api.indexnow.org/*' => Http::response('OK', 200),
+            '*' => Http::response('OK', 200),
+        ]);
+        $admin = User::firstOrFail();
+        $catId = BlogCategory::value('id');
+
+        $rawMdWrapped = '<p>## How Flutter Bench scores an agent</p>'
+            .'<p></p>'
+            .'<p>Every run checks **Outcome (65%)** using &#96;flutter test&#96; and the [official insights](https://flutter.dev/flutterbench/insights).</p>'
+            .'<p></p>'
+            .'<p>| Task | Pass rate |</p>'
+            .'<p>| --- | --- |</p>'
+            .'<p>| Manage state with Provider | 96% |</p>'
+            .'<p></p>'
+            .'<p>'.implode(' ', array_fill(0, 360, 'flutter bench engineering evaluation')).'</p>';
+
+        $resp = $this->actingAs($admin)->post('/platform/blog', [
+            'category_id' => $catId,
+            'funnel' => 'tofu',
+            'title_en' => 'Flutter Bench Evaluation Guide',
+            'title_id' => 'Panduan Evaluasi Flutter Bench',
+            'slug' => 'flutter-bench-markdown-upgrade-test',
+            'excerpt_en' => str_repeat('Testing automatic recovery of raw Markdown pasted into TipTap paragraphs safely. ', 2),
+            'content_en' => $rawMdWrapped,
+            'focus_keyword_en' => 'flutter bench',
+            'meta_title_en' => 'Flutter Bench Evaluation Guide With Automated Metrics',
+            'meta_description_en' => 'Discover how Flutter Bench grades AI coding agents with automated outcome scoring, lint quality metrics, and strict rich-text rendering in production.',
+            'canonical_url' => 'https://anggimaulana.my.id/blog/flutter-bench-markdown-upgrade-test',
+            'status' => 'published',
+        ]);
+        $resp->assertSessionHasNoErrors();
+        $resp->assertRedirect();
+
+        $saved = BlogPost::where('slug', 'flutter-bench-markdown-upgrade-test')->firstOrFail();
+        $this->assertStringContainsString('<h2>How Flutter Bench scores an agent</h2>', (string) $saved->content_en);
+        $this->assertStringContainsString('<strong>Outcome (65%)</strong>', (string) $saved->content_en);
+        $this->assertStringContainsString('<code>flutter test</code>', (string) $saved->content_en);
+        $this->assertStringContainsString('<a href="https://flutter.dev/flutterbench/insights">official insights</a>', (string) $saved->content_en);
+        $this->assertStringContainsString('<table>', (string) $saved->content_en);
+        $this->assertStringContainsString('<td>96%</td>', (string) $saved->content_en);
+        $this->assertStringNotContainsString('<p>## ', (string) $saved->content_en);
+
+        // Normal HTML with existing rich tags must NOT be touched by markdown recovery
+        $seo = app(SeoAnalyzerService::class);
+        $normalHtml = '<h2>Real Heading</h2><p>Literal **asterisks** in HTML prose must stay literal when already rich HTML.</p>';
+        $this->assertSame($normalHtml, $seo->upgradePlainMarkdownIfNeeded($normalHtml));
+    }
 }

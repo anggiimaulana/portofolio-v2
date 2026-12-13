@@ -106,6 +106,123 @@ class SeoAnalyzerService
     }
 
     /**
+     * Recover raw Markdown accidentally pasted as plain <p>...</p> lines inside a rich-text editor.
+     * Leaves genuine rich HTML (containing h2-h4, table, ul, ol, pre, blockquote) untouched.
+     */
+    public function upgradePlainMarkdownIfNeeded(?string $html): string
+    {
+        $raw = trim((string) ($html ?? ''));
+        if ($raw === '') {
+            return '';
+        }
+
+        if (preg_match('/<(?:h[1-6]|table|ul|ol|pre|blockquote)\b/i', $raw) === 1) {
+            return $raw;
+        }
+
+        $plain = preg_replace('/<br\s*\/?>/i', "\n", $raw) ?? $raw;
+        $plain = preg_replace('/<\/p>\s*<p[^>]*>/i', "\n", $plain) ?? $plain;
+        $plain = preg_replace('/<\/?(?:p|div)[^>]*>/i', "\n", $plain) ?? $plain;
+        $plain = trim(html_entity_decode(strip_tags($plain), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if ($plain === '') {
+            return $raw;
+        }
+
+        $lines = preg_split('/\r\n?|\n/', $plain) ?: [];
+        $blockSignals = 0;
+        $hasHeadingOrTable = false;
+
+        foreach ($lines as $i => $line) {
+            $t = trim($line);
+            if (preg_match('/^#{1,4}\s+\S/', $t) === 1) {
+                $blockSignals += 2;
+                $hasHeadingOrTable = true;
+            }
+            if (str_starts_with($t, '```')) {
+                $blockSignals += 2;
+            }
+            if (str_contains($t, '|') && isset($lines[$i + 1]) && preg_match('/^\|?[\s:|-]*-{2,}[\s:|-]*\|/', trim($lines[$i + 1])) === 1) {
+                $blockSignals += 3;
+                $hasHeadingOrTable = true;
+            }
+        }
+
+        if (count(array_filter($lines, static fn (string $l): bool => preg_match('/^[-*+]\s+\S/', trim($l)) === 1)) >= 2) {
+            $blockSignals += 2;
+        }
+        if (count(array_filter($lines, static fn (string $l): bool => preg_match('/^\d+\.\s+\S/', trim($l)) === 1)) >= 2) {
+            $blockSignals += 2;
+        }
+
+        $inlineSignals = 0;
+        if (preg_match('/\*\*[^*\n]{2,}\*\*/', $plain) === 1) {
+            $inlineSignals++;
+        }
+        if (preg_match('/`[^`\n]{2,}`/', $plain) === 1) {
+            $inlineSignals++;
+        }
+        if (preg_match('/\[[^\]\n]+\]\(https?:\/\/[^)\s]+\)/', $plain) === 1) {
+            $inlineSignals++;
+        }
+
+        if ($blockSignals < 2 && ! ($hasHeadingOrTable && $inlineSignals >= 1) && $inlineSignals < 2) {
+            return $raw;
+        }
+
+        // Preserve consecutive single lines from <p>...</p> as separated Markdown paragraphs when needed
+        $normalizedMd = preg_replace("/\n{3,}/", "\n\n", $plain) ?? $plain;
+        $rebuilt = [];
+        $inTable = false;
+        $inCode = false;
+        foreach (preg_split('/\n/', $normalizedMd) ?: [] as $line) {
+            $t = trim($line);
+            if (str_starts_with($t, '```')) {
+                $inCode = ! $inCode;
+                $rebuilt[] = $line;
+                continue;
+            }
+            if ($inCode) {
+                $rebuilt[] = $line;
+                continue;
+            }
+            $isPipeRow = str_contains($t, '|') && str_starts_with($t, '|');
+            if ($isPipeRow) {
+                if (! $inTable && ! empty($rebuilt) && end($rebuilt) !== '') {
+                    $rebuilt[] = '';
+                }
+                $rebuilt[] = $t;
+                $inTable = true;
+                continue;
+            }
+            if ($inTable) {
+                $inTable = false;
+                if ($t !== '') {
+                    $rebuilt[] = '';
+                }
+            }
+            if ($t === '') {
+                $rebuilt[] = '';
+            } elseif (preg_match('/^(?:#{1,4}\s|[-*+]\s|\d+\.\s|>\s)/', $t) === 1) {
+                if (! empty($rebuilt) && end($rebuilt) !== '' && ! preg_match('/^(?:[-*+]\s|\d+\.\s|>\s)/', (string) end($rebuilt))) {
+                    $rebuilt[] = '';
+                }
+                $rebuilt[] = $t;
+            } else {
+                if (! empty($rebuilt) && end($rebuilt) !== '' && preg_match('/^#{1,4}\s/', (string) end($rebuilt))) {
+                    $rebuilt[] = '';
+                }
+                $rebuilt[] = $t;
+                $rebuilt[] = '';
+            }
+        }
+
+        return Str::markdown(implode("\n", $rebuilt), [
+            'html_input' => 'escape',
+            'allow_unsafe_links' => false,
+        ]);
+    }
+
+    /**
      * Save-time XSS Sanitizer:
      * - Demotes pasted <h1> to <h2> (Fix #5: no duplicate H1)
      * - Preserves colwidth, download-card attributes, formula cards, and internal link equity (Fix #7: no forced nofollow)

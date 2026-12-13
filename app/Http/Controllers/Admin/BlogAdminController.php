@@ -680,8 +680,11 @@ class BlogAdminController extends Controller
             ->values()
             ->all();
 
-        $resolvedEn = $this->linkResolver->resolvePlaceholders($validated['content_en'] ?? '', $post?->id);
-        $resolvedId = $this->linkResolver->resolvePlaceholders($validated['content_id'] ?? $validated['content_en'] ?? '', $post?->id);
+        $rawEn = $this->seoService->upgradePlainMarkdownIfNeeded($validated['content_en'] ?? '');
+        $rawId = $this->seoService->upgradePlainMarkdownIfNeeded($validated['content_id'] ?? $validated['content_en'] ?? '');
+
+        $resolvedEn = $this->linkResolver->resolvePlaceholders($rawEn, $post?->id);
+        $resolvedId = $this->linkResolver->resolvePlaceholders($rawId, $post?->id);
 
         $sanitizedEn = $this->seoService->sanitizeHtml($resolvedEn);
         $sanitizedId = $this->seoService->sanitizeHtml($resolvedId);
