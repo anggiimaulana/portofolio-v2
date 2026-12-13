@@ -1,0 +1,677 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+    font-family: 'Space Grotesk';
+    font-style: normal;
+    font-weight: 500 700;
+    font-display: swap;
+    src: url('/fonts/space-grotesk-var-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('/fonts/plus-jakarta-sans-var-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/jetbrains-mono-var-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+    --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --color-canvas: var(--am-canvas);
+    --color-surface: var(--am-surface);
+    --color-surface-alt: var(--am-surface-alt);
+    --color-ink: var(--am-ink);
+    --color-ink-muted: var(--am-ink-muted);
+    --color-brand-blue: var(--am-brand-blue);
+    --color-brand-blue-dark: var(--am-brand-blue-dark);
+    --color-brand-sky: var(--am-brand-sky);
+    --color-brand-tint: var(--am-brand-tint);
+    --color-border-hard: var(--am-border-hard);
+}
+
+:root {
+    --am-canvas: #F4F7FC;
+    --am-surface: #FCFDFE;
+    --am-surface-alt: #EAF1FB;
+    --am-ink: #0F172A;
+    --am-ink-muted: #475569;
+    --am-brand-blue: #1D4ED8;
+    --am-brand-blue-dark: #1E40AF;
+    --am-brand-sky: #0284C7;
+    --am-brand-tint: #DBEAFE;
+    --am-border-hard: #0F172A;
+    --am-shadow-color: #0F172A;
+    --am-grid-line: rgba(29, 78, 216, 0.06);
+}
+
+html.dark {
+    --am-canvas: #0B1120;
+    --am-surface: #111827;
+    --am-surface-alt: #172554;
+    --am-ink: #F1F5F9;
+    --am-ink-muted: #94A3B8;
+    --am-brand-blue: #2563EB;
+    --am-brand-blue-dark: #1D4ED8;
+    --am-brand-sky: #38BDF8;
+    --am-brand-tint: #1E3A8A;
+    --am-border-hard: #3B82F6;
+    --am-shadow-color: #1D4ED8;
+    --am-grid-line: rgba(59, 130, 246, 0.09);
+}
+
+@layer base {
+    html,
+    body {
+        overflow-x: clip;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        background-color: var(--am-canvas);
+        color: var(--am-ink);
+        background-image:
+            linear-gradient(to right, var(--am-grid-line) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--am-grid-line) 1px, transparent 1px);
+        background-size: 36px 36px;
+    }
+
+    h1, h2, h3, h4, .font-display {
+        font-family: var(--font-display);
+    }
+
+    /* Ensure every interactive control shows cursor pointer in Tailwind CSS v4 */
+    a[href],
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    select:not(:disabled),
+    summary,
+    label:has(input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled)) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    textarea:disabled {
+        cursor: not-allowed;
+    }
+}
+
+/* Neobrutalism Tactile Primitives inside @layer components so Tailwind v4 bg-* utilities always override cleanly */
+@layer components {
+    .brutal-card {
+        background-color: var(--am-surface);
+        border: 2px solid var(--am-border-hard);
+        box-shadow: 4px 4px 0px var(--am-shadow-color);
+        transition:
+            transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 180ms ease;
+    }
+
+    .brutal-card-hover:hover {
+        transform: translate3d(-3px, -3px, 0);
+        box-shadow: 6px 6px 0px var(--am-shadow-color);
+    }
+
+    .brutal-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-weight: 700;
+        border: 2px solid var(--am-border-hard);
+        box-shadow: 3px 3px 0px var(--am-shadow-color);
+        transition:
+            transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 150ms ease,
+            color 150ms ease;
+        cursor: pointer;
+    }
+
+    .brutal-btn:hover:not(:disabled) {
+        transform: translate3d(-1px, -2px, 0);
+        box-shadow: 4px 5px 0px var(--am-shadow-color);
+    }
+
+    .brutal-btn:active:not(:disabled) {
+        transform: translate3d(2px, 2px, 0);
+        box-shadow: 1px 1px 0px var(--am-shadow-color);
+    }
+
+    /* Universal Centered-Remainder Responsive Card Grids:
+       When a grid has leftover cards on its final row (e.g. 5 items in a 3-column grid),
+       the remaining cards center cleanly with identical width & stretched equal height. */
+    .centered-grid-2,
+    .centered-grid-3,
+    .centered-grid-3-sm,
+    .centered-grid-4,
+    .centered-grid-6 {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: stretch;
+        --cg-gap: 1.5rem;
+        gap: var(--cg-gap);
+    }
+
+    .cg-gap-3 {
+        --cg-gap: 0.75rem;
+    }
+
+    .cg-gap-sm {
+        --cg-gap: 0.875rem;
+    }
+
+    .cg-gap-4 {
+        --cg-gap: 1rem;
+    }
+
+    .cg-gap-5 {
+        --cg-gap: 1.25rem;
+    }
+
+    .centered-grid-2 > *,
+    .centered-grid-3 > *,
+    .centered-grid-3-sm > *,
+    .centered-grid-4 > * {
+        flex: 0 0 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .centered-grid-6 > * {
+        flex: 0 0 calc((100% - var(--cg-gap) - 1px) / 2);
+        max-width: calc((100% - var(--cg-gap) - 1px) / 2);
+        min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+        .centered-grid-2 > *,
+        .centered-grid-3-sm > *,
+        .centered-grid-4 > * {
+            flex: 0 0 calc((100% - var(--cg-gap) - 1px) / 2);
+            max-width: calc((100% - var(--cg-gap) - 1px) / 2);
+        }
+
+        .centered-grid-6 > * {
+            flex: 0 0 calc((100% - var(--cg-gap) * 2 - 1px) / 3);
+            max-width: calc((100% - var(--cg-gap) * 2 - 1px) / 3);
+        }
+    }
+
+    @media (min-width: 768px) {
+        .centered-grid-3 > * {
+            flex: 0 0 calc((100% - var(--cg-gap) - 1px) / 2);
+            max-width: calc((100% - var(--cg-gap) - 1px) / 2);
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .centered-grid-3 > *,
+        .centered-grid-3-sm > * {
+            flex: 0 0 calc((100% - var(--cg-gap) * 2 - 1px) / 3);
+            max-width: calc((100% - var(--cg-gap) * 2 - 1px) / 3);
+        }
+
+        .centered-grid-4 > * {
+            flex: 0 0 calc((100% - var(--cg-gap) * 3 - 1px) / 4);
+            max-width: calc((100% - var(--cg-gap) * 3 - 1px) / 4);
+        }
+
+        .centered-grid-6 > * {
+            flex: 0 0 calc((100% - var(--cg-gap) * 5 - 1px) / 6);
+            max-width: calc((100% - var(--cg-gap) * 5 - 1px) / 6);
+        }
+    }
+
+    .brutal-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .brutal-input {
+        width: 100%;
+        background-color: var(--am-surface);
+        color: var(--am-ink);
+        border: 2px solid var(--am-border-hard);
+        padding: 0.6rem 0.85rem;
+        font-size: 0.925rem;
+        outline: none;
+        transition: box-shadow 140ms ease, border-color 140ms ease;
+    }
+
+    .brutal-input:focus {
+        border-color: var(--am-brand-blue);
+        box-shadow: 3px 3px 0px var(--am-brand-blue);
+    }
+
+    .brutal-skeleton {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(
+            90deg,
+            var(--am-surface-alt) 25%,
+            var(--am-brand-tint) 50%,
+            var(--am-surface-alt) 75%
+        );
+        background-size: 200% 100%;
+        animation: brutal-shimmer 1.35s ease-in-out infinite;
+        border: 2px solid var(--am-border-hard);
+    }
+}
+
+@keyframes brutal-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Lightweight GPU-Only Public Motion System (transform + opacity only, 0 external libs) */
+@keyframes am-page-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes am-dropdown-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* No forwards fill so finished animation never traps position:fixed descendants (modals/lightboxes) */
+.am-page-enter {
+    animation: am-page-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.am-dropdown-in {
+    animation: am-dropdown-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Scroll reveal: strictly visible by default (SSR & LCP safe); only below-the-fold items animate in */
+[data-am-reveal="pending"] {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    will-change: opacity, transform;
+}
+
+[data-am-reveal="visible"] {
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--am-delay, 0ms),
+        transform 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--am-delay, 0ms);
+}
+
+/* Hover lift keeps priority over reveal transform once settled */
+.brutal-card-hover[data-am-reveal="visible"]:hover {
+    transform: translate3d(-3px, -3px, 0);
+    transition:
+        transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Zero-reflow GPU scroll reading progress bar */
+.am-scroll-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--am-brand-blue), var(--am-brand-sky));
+    transform: scaleX(0);
+    transform-origin: left center;
+    pointer-events: none;
+    will-change: transform;
+}
+
+/* Zero Dot Rule: replace default browser bullet dots with sharp geometric bars */
+.blog-article-content ul,
+.no-dot-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.blog-article-content ul li {
+    position: relative;
+    padding-left: 1.35rem;
+    margin-bottom: 0.5rem;
+}
+
+.blog-article-content ul li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.62rem;
+    width: 0.55rem;
+    height: 0.55rem;
+    background-color: var(--am-brand-blue);
+    border: 1.5px solid var(--am-border-hard);
+}
+
+.blog-article-content ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+    margin-bottom: 1.15rem;
+}
+
+.blog-article-content h2 {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 2px solid var(--am-border-hard);
+    scroll-margin-top: 96px;
+}
+
+.blog-article-content h3 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-top: 1.5rem;
+    margin-bottom: 0.6rem;
+    scroll-margin-top: 96px;
+}
+
+.blog-article-content p {
+    font-size: 1.03rem;
+    line-height: 1.8;
+    margin-bottom: 1.1rem;
+}
+
+.blog-article-content a {
+    color: var(--am-brand-blue);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.blog-article-content pre {
+    background-color: #0F172A;
+    color: #F8FAFC;
+    border: 2px solid var(--am-border-hard);
+    box-shadow: 4px 4px 0px var(--am-brand-blue);
+    padding: 1rem 1.15rem;
+    overflow-x: auto;
+    margin: 1.25rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+}
+
+.blog-article-content code:not(pre code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background-color: var(--am-brand-tint);
+    color: var(--am-ink);
+    padding: 0.12rem 0.35rem;
+    border: 1px solid var(--am-border-hard);
+}
+
+.blog-article-content blockquote {
+    border-left: 4px solid var(--am-brand-blue);
+    background-color: var(--am-surface-alt);
+    border-top: 2px solid var(--am-border-hard);
+    border-right: 2px solid var(--am-border-hard);
+    border-bottom: 2px solid var(--am-border-hard);
+    padding: 0.9rem 1.15rem;
+    margin: 1.25rem 0;
+}
+
+/* KaTeX Formula Card & Math Rendering (fractions, sigma, limits, integrals) */
+.blog-formula-card {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    text-align: center;
+    padding: 1.1rem 1.25rem;
+    margin: 1.35rem 0;
+    background-color: var(--am-surface-alt);
+    border: 2px solid var(--am-border-hard);
+    border-radius: var(--am-radius-sm);
+    box-shadow: 4px 4px 0px var(--am-shadow-color);
+    color: var(--am-ink);
+}
+
+.blog-formula-card .katex-display {
+    margin: 0 !important;
+    padding: 0.15rem 0;
+}
+
+.blog-formula-card .katex {
+    font-size: 1.08rem;
+}
+
+.blog-math-inline .katex {
+    font-size: 1.02em;
+}
+
+.blog-math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    padding: 0 0.4rem;
+}
+
+.blog-math-num {
+    border-bottom: 2px solid var(--am-border-hard);
+    padding-bottom: 0.15rem;
+    text-align: center;
+}
+
+.blog-math-den {
+    padding-top: 0.15rem;
+    text-align: center;
+}
+
+.blog-article-content .table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.35rem 0;
+    border: 2px solid var(--am-border-hard);
+    box-shadow: 4px 4px 0px var(--am-shadow-color);
+}
+
+.blog-article-content table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.blog-article-content th {
+    background-color: var(--am-brand-blue);
+    color: #FFFFFF;
+    text-align: left;
+    padding: 0.65rem 0.9rem;
+    border-bottom: 2px solid var(--am-border-hard);
+    font-weight: 700;
+}
+
+.blog-article-content td {
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1.5px solid var(--am-border-hard);
+    background-color: var(--am-surface);
+}
+
+/* Download Card Neobrutalism (from DagangBot reference) */
+.dgb-download-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    margin: 1.25rem 0;
+    background-color: var(--am-surface);
+    border: 2px solid var(--am-border-hard);
+    box-shadow: 4px 4px 0px var(--am-shadow-color);
+}
+
+.dgb-download-card__badge {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 0.45rem 0.65rem;
+    border: 2px solid var(--am-border-hard);
+    background-color: var(--am-brand-blue);
+    color: #FFFFFF;
+}
+
+.dgb-download-card__badge[data-download-ext="PDF"] { background-color: #DC2626; }
+.dgb-download-card__badge[data-download-ext="CSV"],
+.dgb-download-card__badge[data-download-ext="XLS"],
+.dgb-download-card__badge[data-download-ext="XLSX"],
+.dgb-download-card__badge[data-download-ext="ODS"] { background-color: #047857; }
+.dgb-download-card__badge[data-download-ext="ZIP"],
+.dgb-download-card__badge[data-download-ext="RAR"],
+.dgb-download-card__badge[data-download-ext="7Z"],
+.dgb-download-card__badge[data-download-ext="GZ"],
+.dgb-download-card__badge[data-download-ext="TAR"] { background-color: #B45309; }
+.dgb-download-card__badge[data-download-ext="PPT"],
+.dgb-download-card__badge[data-download-ext="PPTX"] { background-color: #EA580C; }
+
+/* Inline DownloadableLink styles */
+.blog-article-content a[data-download="inline"][data-download-style="link"]::before {
+    content: "↓ ";
+    font-weight: 800;
+}
+
+.blog-article-content a[data-download="inline"][data-download-style="button"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.7rem;
+    background-color: var(--am-brand-blue);
+    color: #FFFFFF !important;
+    text-decoration: none !important;
+    border: 2px solid var(--am-border-hard);
+    box-shadow: 2px 2px 0px var(--am-shadow-color);
+    font-size: 0.85em;
+    font-weight: 700;
+}
+
+/* TipTap Resizable Table Decoration Handle & Selection */
+.ProseMirror .tableWrapper {
+    overflow-x: auto;
+    max-width: 100%;
+    margin: 1rem 0;
+}
+
+.ProseMirror table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+    position: relative;
+    min-width: 60px;
+    border: 1.5px solid var(--am-border-hard);
+    padding: 0.5rem 0.7rem;
+    vertical-align: top;
+}
+
+.ProseMirror .column-resize-handle {
+    position: absolute;
+    right: -2px;
+    top: 0;
+    bottom: -2px;
+    width: 4px;
+    z-index: 20;
+    background-color: rgba(30, 96, 242, 0.55);
+    pointer-events: none;
+}
+
+.ProseMirror.resize-cursor {
+    cursor: col-resize;
+}
+
+.ProseMirror .column-resize-dragging,
+.ProseMirror .selectedCell {
+    background-color: rgba(30, 96, 242, 0.1) !important;
+}
+
+.dgb-download-card__body { flex: 1; min-width: 180px; }
+.dgb-download-card__title { font-weight: 700; font-size: 0.98rem; }
+.dgb-download-card__meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--am-ink-muted); }
+.dgb-download-card__btn {
+    padding: 0.5rem 0.95rem;
+    background-color: var(--am-brand-blue);
+    color: #FFFFFF !important;
+    text-decoration: none !important;
+    border: 2px solid var(--am-border-hard);
+    box-shadow: 2px 2px 0px var(--am-shadow-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+    [data-am-reveal="pending"],
+    [data-am-reveal="visible"] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/* Clean Monochrome ATS Resume Print View */
+@media print {
+    [data-am-reveal="pending"],
+    [data-am-reveal="visible"] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #000000 !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+    .ats-print-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+}
